@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fb">
+<title>Zila's Memory Treats</title>
+<style>
+:root{
+  --bg:#fff8fb;--bg2:#f3efff;--ink:#514551;--muted:#8f7e8c;
+  --pink:#f6c8dd;--pink2:#edaac9;--lav:#d8cff8;--lav2:#b9acf0;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+background:radial-gradient(circle at 12% 10%,#f7c9dd66,transparent 24%),
+radial-gradient(circle at 88% 18%,#d8cff877,transparent 28%),
+linear-gradient(150deg,var(--bg),var(--bg2));overflow-x:hidden}
+button{font:inherit}
+.wrap{width:min(100%,780px);margin:auto;padding:14px 12px 34px}
+.screen{display:none}.screen.active{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 14px}
+.brand small{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.brand h1{font-size:clamp(1.35rem,4vw,1.8rem);margin:2px 0}
+.round{width:42px;height:42px;border:1px solid #725b7218;border-radius:50%;background:#ffffffc9;cursor:pointer;box-shadow:0 8px 20px #6c536c14}
+.panel{background:#ffffffc9;backdrop-filter:blur(12px);border:1px solid #715c7114;border-radius:25px;padding:13px;box-shadow:0 18px 44px #745c741c}
+.home{min-height:86svh;display:grid;place-items:center}
+.homecard{width:min(100%,560px);text-align:center;padding:30px 22px}
+.homecard .mascot{font-size:4.2rem;filter:drop-shadow(0 12px 20px #6e576e18)}
+.homecard h2{font-size:clamp(1.7rem,5vw,2.5rem);margin:8px 0}
+.homecard p{color:#7b6977;line-height:1.7;margin:0 auto 20px;max-width:460px}
+.menu{display:grid;gap:10px;max-width:360px;margin:22px auto 0}
+.bigbtn{border:0;border-radius:18px;padding:14px 18px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 10px 24px #6f566f14;border:1px solid #715b7110}
+.bigbtn.primary{background:linear-gradient(135deg,var(--pink),var(--lav));font-weight:700}
+.settings{display:grid;gap:12px;text-align:left}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;background:#fff;border-radius:16px;border:1px solid #715b7110}
+.row small{display:block;color:var(--muted);margin-top:3px}
+.switch{min-width:58px;border:0;border-radius:99px;padding:8px 12px;background:#eee5ed;cursor:pointer}
+.switch.on{background:linear-gradient(135deg,var(--pink),var(--lav))}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border-radius:16px;text-align:center;padding:9px;border:1px solid #705a7010}.stat b{display:block}.stat span{font-size:.7rem;color:var(--muted)}
+.track{height:8px;background:#f1e8ef;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink2),var(--lav2));transition:.3s}
+.msg{min-height:46px;margin:11px 0 8px;border-radius:15px;padding:10px;text-align:center;background:linear-gradient(135deg,#fff6fa,#f7f3ff);font-size:.87rem;color:#735f70;display:grid;place-items:center}
+.preview{font-size:.78rem;color:#8b7888;text-align:center;margin:0 0 6px}
+.board{display:grid;gap:8px;justify-content:center;align-content:center;min-height:430px;padding:8px 1px}
+.card{aspect-ratio:1;border:0;background:none;padding:0;perspective:800px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.inner{position:relative;width:100%;height:100%;display:block;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.2,.75,.2,1)}
+.card.flip .inner,.card.match .inner,.card.previewing .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;box-shadow:0 7px 18px #6f566f18;border:1px solid #715b7110}
+.front{background:linear-gradient(145deg,#fff,#fbf1f8)}.front:after{content:"♡";font-size:1.3rem;color:#cb8ead}
+.back{transform:rotateY(180deg);background:#fff;font-size:clamp(1.25rem,5vw,2.2rem)}
+.card.match .back{animation:pop .4s ease}@keyframes pop{50%{transform:rotateY(180deg) scale(1.08)}}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid #725b7214;background:#fff;color:var(--ink);border-radius:99px;padding:10px 15px;cursor:pointer}.btn.primary{background:linear-gradient(135deg,var(--pink),var(--lav));font-weight:700}
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:#4c3d4b33;backdrop-filter:blur(5px);z-index:20}.modal.show{display:grid}
+.popup{width:min(100%,370px);background:#fff;border-radius:25px;padding:23px;text-align:center;box-shadow:0 30px 80px #523b5129;animation:up .3s ease}@keyframes up{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.emoji{font-size:3rem}.popup h2{margin:5px 0 8px}.popup p{color:#776774;line-height:1.55;font-size:.93rem}
+.toast{position:fixed;left:50%;bottom:22px;z-index:30;transform:translate(-50%,18px);opacity:0;background:#4f424e;color:#fff;border-radius:99px;padding:10px 13px;font-size:.8rem;transition:.25s;pointer-events:none;white-space:nowrap;max-width:90vw}.toast.show{opacity:1;transform:translate(-50%,0)}
+.kiss{position:fixed;z-index:40;pointer-events:none;font-size:2rem;animation:kiss 1.25s ease-out forwards}@keyframes kiss{0%{opacity:0;transform:translateY(15px) scale(.7)}20%{opacity:1}100%{opacity:0;transform:translateY(-115px) scale(1.25)}}
+.foot{text-align:center;color:#9d8d9a;font-size:.7rem;margin-top:15px}
+.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.levelbtn{border:1px solid #725b7214;border-radius:14px;background:#fff;padding:10px 6px;cursor:pointer}.levelbtn.locked{opacity:.35;cursor:not-allowed}.levelbtn.current{background:linear-gradient(135deg,#fff0f6,#eee9ff);font-weight:700}
+@media(max-width:520px){
+  .wrap{padding:9px 9px 26px}.panel{padding:10px}.board{gap:6px;min-height:410px}.face{border-radius:13px}.levelgrid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="screen active" id="homeScreen">
+    <div class="home">
+      <div class="panel homecard">
+        <div class="mascot">🧋💄🍰</div>
+        <small style="letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">little memory game</small>
+        <h2>Zila's Memory Treats 💗</h2>
+        <p>memory match versi makanan + make up. santai aja, ada preview 1.5 detik sebelum kartunya nutup 😌</p>
+        <div class="menu">
+          <button class="bigbtn primary" id="continueBtn">lanjut main</button>
+          <button class="bigbtn" id="levelsBtn">pilih level</button>
+          <button class="bigbtn" id="settingsBtn">settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="levelsScreen">
+    <div class="top"><div class="brand"><small>choose your stage</small><h1>Pilih Level</h1></div><button class="round backHome">←</button></div>
+    <div class="panel"><div class="levelgrid" id="levelGrid"></div></div>
+  </section>
+
+  <section class="screen" id="settingsScreen">
+    <div class="top"><div class="brand"><small>make it comfy</small><h1>Settings</h1></div><button class="round backHome">←</button></div>
+    <div class="panel settings">
+      <div class="row"><div><b>Sound</b><small>flip, match, salah, dan menang</small></div><button class="switch on" id="soundSwitch">ON</button></div>
+      <div class="row"><div><b>Preview cards</b><small>semua terbuka 1.5 detik sebelum mulai</small></div><button class="switch on" id="previewSwitch">ON</button></div>
+      <div class="row"><div><b>Reset progress</b><small>balik ke level 1</small></div><button class="btn" id="resetProgress">reset</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="gameScreen">
+    <div class="top">
+      <div class="brand"><small>memory mode</small><h1 id="gameTitle">Zila's Memory Treats 💗</h1></div>
+      <button class="round" id="menuBtn">☰</button>
+    </div>
+    <div class="panel">
+      <div class="stats"><div class="stat"><b id="lv">1</b><span>level</span></div><div class="stat"><b id="mv">0</b><span>moves</span></div><div class="stat"><b id="ms">0</b><span>oops 😭</span></div></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+      <div class="msg" id="msg"></div>
+      <div class="preview" id="previewLabel"></div>
+      <div class="board" id="board"></div>
+      <div class="controls"><button class="btn" id="retry">ulang level ↻</button><button class="btn" id="homeBtn">menu utama</button></div>
+    </div>
+    <div class="foot">tiny wins, silly mistakes, little smiles 🤍</div>
+  </section>
+</div>
+
+<div class="modal" id="modal"><div class="popup"><div class="emoji" id="pe">💗</div><h2 id="pt"></h2><p id="pp"></p><button class="btn primary" id="pb">lanjut</button></div></div>
+<div class="modal" id="gameMenu"><div class="popup"><div class="emoji">🎀</div><h2>pause dulu?</h2><p>ga ke mana-mana kok. pilih ajaa 😌</p><div class="menu"><button class="bigbtn" id="resumeBtn">lanjut main</button><button class="bigbtn" id="menuSettings">settings</button><button class="bigbtn" id="quitBtn">menu utama</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const food=["🍗","🍜","🍡","🍰","🧋","🍦","🍩","🍓","🍕","🍫","🥐","🍪","🍧","🍮","🍔","🍟","🥞","🧁"];
+const makeup=["💄","💋","🪞","🧴","🎀","🪮","✨","🌸","🫧","🧸","🩷","👝","🧼","🧽","🧖🏻‍♀️","👄","💅","🕯️"];
+const levels=[
+[3,"food","pemanasan duluu... gampang banget 😌"],
+[4,"food","mie, boba, mochi... fokus dikit yaa"],
+[4,"makeup","beauty check 💄"],
+[5,"mix","makanan + make up. mulai rame 👀"],
+[6,"food","food court mode 🍗🍜🍰"],
+[6,"makeup","beauty table mode ✨"],
+[7,"mix","nah loh... mulai diuji 😭"],
+[8,"mix","memory makin kepake nihh"],
+[8,"food","semua enak, tapi jangan dimakan kartunya 😭"],
+[8,"makeup","glam round 💄✨"],
+[9,"mix","udah jago belum? jangan sombong dulu 😌"],
+[10,"mix","boss kecil dimulai..."],
+[10,"food","food feast 🍜🧋🍦"],
+[10,"makeup","beauty rush 💋🪞"],
+[12,"mix","hard mode dimulai 😭"],
+[12,"food","lapar + fokus = bahaya"],
+[12,"makeup","full vanity table mode ✨"],
+[14,"mix","okay ini udah mulai jahat 😭"],
+[15,"mix","serius ya, ini susah."],
+[16,"mix","FINAL BOSS 💗 kalau lolos, aku hormat."]
+];
+const wins=[
+"niceee 😭 memorinya bahaya juga.",
+"menang lagi. aku mulai curiga kamu emang jago 👀",
+"good job sayangg 💗 pelan-pelan aja.",
+"kalau kartu aja kamu inget, semoga kamu juga inget kalau kamu hebat 😭",
+"aku bangga sama kamu. menang kecil tetap menang 😌",
+"reward: 1 pujian + 1 semangat + bonus kamu keren 🤏🏻",
+"kalau capee, istirahat. kalau menang, boleh geer dikit 😭",
+"you did well, sayangg. lanjut kalau masih pengen main.",
+"okay miss memory queen 👑 jangan senyum dulu.",
+"gini dong... susah nyari alasan buat ngeledek 😭"
+];
+const misses=[
+"eh salah 😭 gapapa, otaknya lagi loading.",
+"hampirrr. aku pura-pura ga liat 😌",
+"salah dikit ga ngaruh. lanjut lanjut.",
+"kartunya nakal, bukan kamu 😭",
+"hmm... kesempatan kedua karena lucu.",
+"oops. santai, ini cuma game 😭"
+];
+
+let level=+(localStorage.getItem("zilaMemoryLevel")||1);
+let unlocked=+(localStorage.getItem("zilaMemoryUnlocked")||level);
+if(level<1||level>levels.length) level=1;
+if(unlocked<1) unlocked=1;
+let moves=0,miss=0,first=null,lock=false,matched=0;
+let sound=localStorage.getItem("zilaMemorySound")!=="off";
+let previewOn=localStorage.getItem("zilaMemoryPreview")!=="off";
+
+const q=id=>document.getElementById(id), board=q("board");
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));q(id).classList.add("active")}
+function sh(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function tone(f=520,d=.07){if(!sound)return;let A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!window.ac)window.ac=new A();let o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.035;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}
+function toast(t){q("toast").textContent=t;q("toast").classList.add("show");setTimeout(()=>q("toast").classList.remove("show"),1250)}
+function kisses(){for(let i=0;i<7;i++){let e=document.createElement("div");e.className="kiss";e.textContent=i%2?"💋":"😘";e.style.left=(34+Math.random()*32)+"vw";e.style.bottom=(10+Math.random()*10)+"vh";e.style.animationDelay=(i*.08)+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}toast("3x salah = hadiah cium dulu 💋😭");tone(760,.1)}
+function cols(n){if(n<=8)return 4;if(n<=16)return 4;if(n<=24)return 6;if(n<=28)return 7;return 8}
+function setup(){
+  let L=levels[level-1],pool=L[1]=="food"?[...food]:L[1]=="makeup"?[...makeup]:sh([...food,...makeup]);
+  moves=miss=matched=0;first=null;lock=true;
+  q("lv").textContent=level;q("mv").textContent=0;q("ms").textContent=0;q("msg").textContent=L[2];
+  q("bar").style.width=((level-1)/levels.length*100)+"%";
+  let symbols=sh(pool).slice(0,L[0]),deck=sh([...symbols,...symbols]);
+  board.innerHTML="";board.style.gridTemplateColumns=`repeat(${cols(deck.length)},minmax(0,1fr))`;
+  deck.forEach(x=>{
+    let b=document.createElement("button");b.className="card";b.dataset.v=x;
+    b.innerHTML=`<span class="inner"><span class="face front"></span><span class="face back">${x}</span></span>`;
+    b.onclick=()=>flip(b);board.appendChild(b)
+  });
+  q("previewLabel").textContent=previewOn?"lihat baik-baik... 1.5 detik 👀":"";
+  if(previewOn){
+    [...board.children].forEach(c=>c.classList.add("previewing"));
+    setTimeout(()=>{
+      [...board.children].forEach(c=>c.classList.remove("previewing"));
+      q("previewLabel").textContent="mulaiii 💗";
+      lock=false;
+      setTimeout(()=>q("previewLabel").textContent="",700);
+    },1500);
+  } else { lock=false; }
+}
+function flip(c){
+  if(lock||c.classList.contains("flip")||c.classList.contains("match")||c.classList.contains("previewing"))return;
+  tone(430,.045);c.classList.add("flip");
+  if(!first){first=c;return}
+  moves++;q("mv").textContent=moves;
+  if(first.dataset.v===c.dataset.v){
+    first.classList.add("match");c.classList.add("match");first.classList.remove("flip");c.classList.remove("flip");
+    matched+=2;tone(660,.07);first=null;if(matched===board.children.length)setTimeout(win,350)
+  }else{
+    miss++;q("ms").textContent=miss;toast(misses[(miss-1)%misses.length]);tone(190,.09);
+    if(miss%3===0)setTimeout(kisses,250);lock=true;let a=first;first=null;
+    setTimeout(()=>{a.classList.remove("flip");c.classList.remove("flip");lock=false},700)
+  }
+}
+function win(){
+  tone(540,.08);setTimeout(()=>tone(700,.09),90);q("bar").style.width=(level/levels.length*100)+"%";
+  q("modal").classList.add("show");
+  if(level===levels.length){
+    q("pe").textContent="🏆💗";q("pt").textContent="FINAL BOSS CLEAR 😭";
+    q("pp").textContent="semua level selesai. resmi: memori kamu ngeri juga. aku bangga sama kamu, sekarang boleh geer dikit 😌";
+    q("pb").textContent="balik ke menu";q("pb").onclick=()=>{q("modal").classList.remove("show");showScreen("homeScreen")}
+  }else{
+    unlocked=Math.max(unlocked,level+1);localStorage.setItem("zilaMemoryUnlocked",unlocked);
+    q("pe").textContent=["🍰","🧋","💄","🍦","💋","🍜","✨"][level%7];
+    q("pt").textContent="level clear 💗";q("pp").textContent=wins[(level-1)%wins.length];
+    q("pb").textContent="lanjut level "+(level+1);
+    q("pb").onclick=()=>{level++;localStorage.setItem("zilaMemoryLevel",level);q("modal").classList.remove("show");setup()}
+  }
+  renderLevels();
+}
+function renderLevels(){
+  q("levelGrid").innerHTML="";
+  levels.forEach((_,i)=>{
+    let n=i+1,b=document.createElement("button");b.className="levelbtn";
+    if(n>unlocked)b.classList.add("locked");if(n===level)b.classList.add("current");
+    b.textContent=n>unlocked?"🔒 "+n:"Level "+n;
+    b.onclick=()=>{if(n>unlocked)return;level=n;localStorage.setItem("zilaMemoryLevel",level);showScreen("gameScreen");setup()};
+    q("levelGrid").appendChild(b)
+  })
+}
+function updateSettings(){
+  q("soundSwitch").textContent=sound?"ON":"OFF";q("soundSwitch").classList.toggle("on",sound);
+  q("previewSwitch").textContent=previewOn?"ON":"OFF";q("previewSwitch").classList.toggle("on",previewOn);
+}
+q("continueBtn").onclick=()=>{showScreen("gameScreen");setup()};
+q("levelsBtn").onclick=()=>{renderLevels();showScreen("levelsScreen")};
+q("settingsBtn").onclick=()=>{updateSettings();showScreen("settingsScreen")};
+document.querySelectorAll(".backHome").forEach(b=>b.onclick=()=>showScreen("homeScreen"));
+q("homeBtn").onclick=()=>showScreen("homeScreen");
+q("retry").onclick=()=>{toast("oke, ulang level ini 😌");setup()};
+q("menuBtn").onclick=()=>q("gameMenu").classList.add("show");
+q("resumeBtn").onclick=()=>q("gameMenu").classList.remove("show");
+q("quitBtn").onclick=()=>{q("gameMenu").classList.remove("show");showScreen("homeScreen")};
+q("menuSettings").onclick=()=>{q("gameMenu").classList.remove("show");updateSettings();showScreen("settingsScreen")};
+q("soundSwitch").onclick=()=>{sound=!sound;localStorage.setItem("zilaMemorySound",sound?"on":"off");updateSettings()};
+q("previewSwitch").onclick=()=>{previewOn=!previewOn;localStorage.setItem("zilaMemoryPreview",previewOn?"on":"off");updateSettings()};
+q("resetProgress").onclick=()=>{if(confirm("reset progress ke level 1?")){level=1;unlocked=1;localStorage.setItem("zilaMemoryLevel",1);localStorage.setItem("zilaMemoryUnlocked",1);renderLevels();toast("progress direset 😌")}};
+renderLevels();updateSettings();
+</script>
+</body>
+</html>
